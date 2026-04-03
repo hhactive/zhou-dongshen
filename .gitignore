@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Source documents (not needed for deployment)
+*.pptx
+*.ppt
+*.docx
+
+# Editor
+.vscode/
+.idea/
+
+# Misc
+Thumbs.db
