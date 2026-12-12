@@ -3,10 +3,12 @@
 Install scripts/requirements-voice.txt in an isolated Python environment first.
 Run from any directory. Existing audio files are retained for old browser caches.
 """
+import argparse
 import asyncio
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 
 import edge_tts
@@ -32,23 +34,26 @@ def narration(content):
     for source, spoken in {
         " · ": "，",
         "13.5厘米×15厘米": "十三点五厘米乘十五厘米",
-        "1970年": "一九七零年",
-        "1982年": "一九八二年",
-        "1985年": "一九八五年",
+        "12月11日": "十二月十一日",
         "入口 B": "入口B",
         "周东申以刀为笔，以线为魂。": "周东申，以刀为笔，以线为魂。",
         "不是让人看到十万条刀痕，而是让人忘记刀痕，看到生命。": "不是让人看到十万条刀痕。而是，让人忘记刀痕，看到生命。",
     }.items():
         text = text.replace(source, spoken)
+    text = re.sub(r"(?<!\d)([12]\d{3})年", lambda match: "".join("零一二三四五六七八九"[int(d)] for d in match.group(1)) + "年", text)
     return text
 
 
-async def main():
+async def main(selected_ids):
     config = ROOT / "guide-content.json"
     data = json.loads(config.read_text(encoding="utf-8"))
     output = ROOT / "audio"
     output.mkdir(exist_ok=True)
     content_ids = list(dict.fromkeys(item["contentId"] for item in data["locations"]))
+    if selected_ids:
+        if any(content_id not in content_ids for content_id in selected_ids):
+            raise ValueError("Select a content ID bound to a guide location")
+        content_ids = list(dict.fromkeys(selected_ids))
     with tempfile.TemporaryDirectory(prefix="guide-voice-") as temporary:
         for content_id in content_ids:
             content = data["contents"][content_id]
@@ -62,7 +67,8 @@ async def main():
             boundaries = [json.loads(line) for line in metadata.read_text(encoding="utf-8").splitlines() if line]
             spoken_text = "".join(item.get("text", "") for item in boundaries)
             # Check the end of the narration was included, not just the first chunk.
-            ending = content.get("sections", [{}])[-1].get("paragraphs", content["paragraphs"])[-1]
+            sections = content.get("sections") or []
+            ending = (sections[-1]["paragraphs"] if sections else content["paragraphs"])[-1]
             if ending.rstrip("。！？")[-8:] not in spoken_text:
                 raise RuntimeError(f"Missing final sentence for {content_id}")
             audio_bytes = target.read_bytes()
@@ -80,4 +86,6 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Generate narration for selected content IDs, or all bound contents by default")
+    parser.add_argument("content_ids", nargs="*")
+    asyncio.run(main(parser.parse_args().content_ids))
