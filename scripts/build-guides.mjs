@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const data = JSON.parse(await readFile(path.join(root, 'guide-content.json'), 'utf8'));
+const playerScript = await readFile(path.join(root, 'scripts', 'audio-player.js'), 'utf8');
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[ch]));
@@ -31,6 +32,16 @@ for (const location of data.locations) {
     }
     const audioFile = await stat(path.join(root, audio.src));
     if (!audioFile.isFile() || audioFile.size === 0) throw new Error(`Missing audio for ${location.id}`);
+    if (audio.fastSrc !== undefined || audio.fastMp3Src !== undefined) {
+      if (!/^\/audio\/[a-z0-9][a-z0-9.-]*\.m4a$/.test(audio.fastSrc)
+          || !/^\/audio\/[a-z0-9][a-z0-9.-]*\.mp3$/.test(audio.fastMp3Src)) {
+        throw new Error(`Invalid fast audio for ${location.id}`);
+      }
+      for (const source of [audio.fastSrc, audio.fastMp3Src]) {
+        const file = await stat(path.join(root, source));
+        if (!file.isFile() || file.size === 0) throw new Error(`Missing fast audio for ${location.id}`);
+      }
+    }
   }
 }
 
@@ -40,6 +51,8 @@ for (const location of data.locations) {
   const label = escapeHtml(location.label);
   const seconds = content.audio ? Math.ceil(content.audio.durationSeconds) : 0;
   const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const fastAudio = content.audio && content.audio.fastSrc && content.audio.fastMp3Src;
+  const directSource = content.audio && (fastAudio ? content.audio.fastMp3Src : content.audio.src);
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -66,6 +79,11 @@ for (const location of data.locations) {
     .audio-note { margin: 0 0 14px; color: #626262; font-size: .875rem; line-height: 1.7; }
     audio { display: block; width: 100%; min-width: 0; }
     .audio-link { display: inline-block; margin-top: 14px; color: #8c2525; font-size: .875rem; text-underline-offset: 3px; }
+    .audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: .875rem; }
+    .audio-tools[hidden] { display: none; }
+    .audio-tools select, .audio-tools button { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; color: #242424; background: #fff; border: 1px solid #bfb6aa; border-radius: 6px; }
+    .audio-tools button { cursor: pointer; }
+    .audio-status { margin: 14px 0 0; font-size: .875rem; line-height: 1.7; color: #555; min-height: 1.7em; }
     h2 { font-size: 1.375rem; line-height: 1.6; margin: 40px 0 20px; padding-top: 24px; border-top: 1px solid #ddd; }
     article { font-size: 1.125rem; line-height: 1.9; overflow-wrap: anywhere; }
     p { margin: 0 0 1.25em; white-space: pre-line; }
@@ -79,14 +97,19 @@ for (const location of data.locations) {
     ${content.draft ? `<span class="status">${escapeHtml(content.statusLabel || '内容准备中')}</span>` : ''}
     <h1>${title}</h1>
     ${content.subtitle ? `<p class="subtitle">${escapeHtml(content.subtitle)}</p>` : ''}
-    ${content.audio ? `<section class="audio-guide" aria-labelledby="audio-title">
+    ${content.audio ? `<section class="audio-guide" aria-labelledby="audio-title" data-audio-guide data-original-src="${escapeHtml(content.audio.src)}"${fastAudio ? ` data-fast-src="${escapeHtml(content.audio.fastSrc)}" data-fast-mp3-src="${escapeHtml(content.audio.fastMp3Src)}"` : ''}>
       <h2 id="audio-title">${content.draft ? '试听测试语音' : '聆听作品讲解'}</h2>
-      <p class="audio-note">${escapeHtml(content.audio.voiceLabel || '普通话')} · AI 配音 · ${duration}<br>点击下方播放按钮收听，可暂停或拖动进度。</p>
-      <audio controls preload="none" aria-label="${title}，普通话讲解">
-        <source src="${escapeHtml(content.audio.src)}" type="audio/mpeg">
+      <p class="audio-note">${escapeHtml(content.audio.voiceLabel || '普通话')} · AI 配音 · ${duration}<br>${fastAudio ? '优先使用流畅版，减少加载等待。' : '点击播放按钮收听，可暂停或拖动进度。'}</p>
+      <audio controls preload="metadata" aria-label="${title}，普通话讲解">
+        ${fastAudio ? `<source src="${escapeHtml(content.audio.fastSrc)}" type="audio/mp4">\n        <source src="${escapeHtml(content.audio.fastMp3Src)}" type="audio/mpeg">` : `<source src="${escapeHtml(content.audio.src)}" type="audio/mpeg">`}
         您的浏览器暂不支持内嵌播放，请使用下方链接收听。
       </audio>
-      <a class="audio-link" href="${escapeHtml(content.audio.src)}">无法播放？单独打开音频</a>
+      <div class="audio-tools" data-audio-tools hidden>
+        ${fastAudio ? '<label for="audio-quality">音质 <select id="audio-quality" data-audio-quality><option value="fast">流畅（默认）</option><option value="original">原音质</option></select></label>' : ''}
+        <button type="button" data-audio-retry>重新连接</button>
+      </div>
+      <p class="audio-status" data-audio-status role="status" aria-live="polite">点击播放器中的播放按钮开始收听。</p>
+      <a class="audio-link" data-audio-direct href="${escapeHtml(directSource)}">无法播放？单独打开${fastAudio ? '流畅版' : ''}音频</a>
     </section>` : ''}
     <article aria-label="导览正文">
       ${renderParagraphs(content.paragraphs)}
@@ -94,6 +117,7 @@ for (const location of data.locations) {
     </article>
     <footer>周东申 · 木刻艺术</footer>
   </main>
+  ${content.audio ? `<script>\n${playerScript}\n</script>` : ''}
 </body>
 </html>
 `.replace(/[\t ]+$/gm, '');

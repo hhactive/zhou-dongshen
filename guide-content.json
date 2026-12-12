@@ -39,7 +39,10 @@
       "audio": {
         "src": "/audio/green-nanny-ec9dba896ad5.mp3",
         "durationSeconds": 188.23,
-        "voiceLabel": "普通话男声"
+        "voiceLabel": "普通话男声",
+        "fastSrc": "/audio/green-nanny-fast-7bbd599c539d.m4a",
+        "fastMp3Src": "/audio/green-nanny-fast-1fe927d87cf1.mp3",
+        "fastBitrateKbps": 24
       }
     },
     "test-b": {
@@ -53,7 +56,10 @@
       "audio": {
         "src": "/audio/test-b-f09b8d85f8b1.mp3",
         "durationSeconds": 8.26,
-        "voiceLabel": "普通话男声"
+        "voiceLabel": "普通话男声",
+        "fastSrc": "/audio/test-b-fast-38ffbda3cf0b.m4a",
+        "fastMp3Src": "/audio/test-b-fast-85173635fd85.mp3",
+        "fastBitrateKbps": 24
       }
     }
   }
