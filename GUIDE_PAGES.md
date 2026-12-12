@@ -3,11 +3,12 @@
 - A：`https://dongshenzhou.com/q/001/`
 - B：`https://dongshenzhou.com/q/002/`
 
-入口路径应永久保留。当前为“内容准备中”测试页面，正式文案尚未提供；二维码尚未生成，国内微信访问尚待现场确认。
+入口路径应永久保留。A 已录入用户提供的《绿色保姆》讲解正文；B 为明确标注的测试页。二维码尚未生成，国内微信访问尚待现场确认。
 
 ## 更新内容
 
 1. 在 `guide-content.json` 的 `contents` 中编辑标题和段落。
+   可选的 `subtitle` 为副标题，`sections` 为章节标题和段落数组；`statusLabel` 设置测试页提示。
 2. `locations` 中的 `contentId` 独立决定每个入口展示哪份内容。共用内容编辑后会影响所有引用入口；仅改某个入口时先复制一份内容，再修改它的绑定。
 3. 正式内容确认后，将对应内容的 `draft` 改为 `false`。
 4. 执行 `node scripts/build-guides.mjs`，把 JSON、生成器和生成的 HTML 一起提交。

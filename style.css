@@ -17,8 +17,8 @@
   --border:      rgba(255,255,255,0.07);
   --border2:     rgba(255,255,255,0.12);
 
-  --serif:  'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
-  --zh:     'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --serif:  Georgia, 'Songti SC', 'STSong', 'SimSun', serif;
+  --zh:     'Songti SC', 'STSong', 'SimSun', Georgia, serif;
 
   --ease:    cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -187,23 +187,8 @@ strong { font-weight: 700; }
 .section-desc { color: var(--muted); font-size: 0.95rem; max-width: 480px; }
 .section-header { margin-bottom: clamp(48px, 7vw, 80px); }
 
-/* ═══════════════ SCROLL ANIMATIONS ═══════════════ */
-[data-animate] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
-}
-[data-animate].visible { opacity: 1; transform: none; }
-
-.reveal-up {
-  opacity: 0;
-  transform: translateY(36px);
-  transition: opacity 0.95s var(--ease), transform 0.95s var(--ease);
-}
-.reveal-up.visible { opacity: 1; transform: none; }
-.delay-1 { transition-delay: 0.12s; }
-.delay-2 { transition-delay: 0.24s; }
-.delay-3 { transition-delay: 0.38s; }
+/* Keep reading content visible even while images load or JavaScript is unavailable. */
+[data-animate], .reveal-up { opacity: 1; transform: none; }
 
 /* ═══════════════ HERO ═══════════════ */
 .hero {

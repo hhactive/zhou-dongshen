@@ -36,33 +36,7 @@ navToggle.addEventListener('click', () => {
 
 mobileLinks.forEach(link => link.addEventListener('click', closeMobileMenu));
 
-/* ── Hero: trigger reveal-up on load ── */
-window.addEventListener('load', () => {
-  document.querySelectorAll('.reveal-up').forEach(el => {
-    el.classList.add('visible');
-  });
-});
-
-/* ── Scroll reveal: [data-animate] ── */
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-
-      // Stagger siblings for a wave effect
-      const parent = entry.target.parentElement;
-      const siblings = [...parent.querySelectorAll('[data-animate]')];
-      const idx = siblings.indexOf(entry.target);
-      const delay = idx * 90; // ms per sibling
-
-      setTimeout(() => entry.target.classList.add('visible'), delay);
-      revealObserver.unobserve(entry.target);
-    });
-  },
-  { threshold: 0.1, rootMargin: '0px 0px -48px 0px' }
-);
-
-document.querySelectorAll('[data-animate]').forEach(el => revealObserver.observe(el));
+/* Reading content is visible in CSS without waiting for scripts or images. */
 
 /* ── Stats counter animation ── */
 function easeOutCubic(t) {
