@@ -1,0 +1,78 @@
+"""Generate MP3 assets ahead of deployment; visitors never call a TTS service.
+
+Install scripts/requirements-voice.txt in an isolated Python environment first.
+Run from any directory. Existing audio files are retained for old browser caches.
+"""
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+import edge_tts
+from mutagen.mp3 import MP3
+
+ROOT = Path(__file__).resolve().parents[1]
+VOICE = "zh-CN-XiaoxiaoNeural"
+RATE = "-8%"
+
+
+def narration(content):
+    parts = [content["title"]]
+    if content.get("subtitle"):
+        parts.append(content["subtitle"].lstrip("—"))
+    parts.extend(content["paragraphs"])
+    for section in content.get("sections", []):
+        parts.append(section["title"])
+        parts.extend(section["paragraphs"])
+    text = "\n\n".join(parts)
+    # Spell out dimensions and years so their spoken form is unambiguous.
+    for source, spoken in {
+        " · ": "，",
+        "13.5厘米×15厘米": "十三点五厘米乘十五厘米",
+        "1970年": "一九七零年",
+        "1982年": "一九八二年",
+        "1985年": "一九八五年",
+        "入口 B": "入口B",
+    }.items():
+        text = text.replace(source, spoken)
+    return text
+
+
+async def main():
+    config = ROOT / "guide-content.json"
+    data = json.loads(config.read_text(encoding="utf-8"))
+    output = ROOT / "audio"
+    output.mkdir(exist_ok=True)
+    content_ids = list(dict.fromkeys(item["contentId"] for item in data["locations"]))
+    with tempfile.TemporaryDirectory(prefix="guide-voice-") as temporary:
+        for content_id in content_ids:
+            content = data["contents"][content_id]
+            text = narration(content)
+            target = Path(temporary) / f"{content_id}.mp3"
+            metadata = Path(temporary) / f"{content_id}.jsonl"
+            await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(target), str(metadata))
+            info = MP3(target).info
+            if info.length < 2 or target.stat().st_size < 4096:
+                raise RuntimeError(f"Incomplete audio for {content_id}")
+            boundaries = [json.loads(line) for line in metadata.read_text(encoding="utf-8").splitlines() if line]
+            spoken_text = "".join(item.get("text", "") for item in boundaries)
+            # Check the end of the narration was included, not just the first chunk.
+            ending = content.get("sections", [{}])[-1].get("paragraphs", content["paragraphs"])[-1]
+            if ending.rstrip("。！？")[-8:] not in spoken_text:
+                raise RuntimeError(f"Missing final sentence for {content_id}")
+            audio_bytes = target.read_bytes()
+            digest = hashlib.sha256(audio_bytes).hexdigest()[:12]
+            filename = f"{content_id}-{digest}.mp3"
+            (output / filename).write_bytes(audio_bytes)
+            content["audio"] = {
+                "src": f"/audio/{filename}",
+                "durationSeconds": round(info.length, 2),
+            }
+            print(f"{content_id}: {info.length:.1f}s, {len(audio_bytes)} bytes, {info.sample_rate} Hz, {info.channels} channel(s)", flush=True)
+    # Update the content bindings only after every recording succeeds.
+    config.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

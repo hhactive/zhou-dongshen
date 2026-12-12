@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -22,12 +22,23 @@ for (const location of data.locations) {
         || !content.sections.every(s => typeof s.title === 'string' && validParagraphs(s.paragraphs))))) {
     throw new Error(`Invalid content for ${location.id}`);
   }
+  if (content.audio !== undefined) {
+    const audio = content.audio;
+    if (!audio || !/^\/audio\/[a-z0-9][a-z0-9.-]*\.mp3$/.test(audio.src)
+        || !Number.isFinite(audio.durationSeconds) || audio.durationSeconds <= 0) {
+      throw new Error(`Invalid audio for ${location.id}`);
+    }
+    const audioFile = await stat(path.join(root, audio.src));
+    if (!audioFile.isFile() || audioFile.size === 0) throw new Error(`Missing audio for ${location.id}`);
+  }
 }
 
 for (const location of data.locations) {
   const content = data.contents[location.contentId];
   const title = escapeHtml(content.title);
   const label = escapeHtml(location.label);
+  const seconds = content.audio ? Math.ceil(content.audio.durationSeconds) : 0;
+  const duration = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -49,6 +60,11 @@ for (const location of data.locations) {
     .status { display: inline-block; margin: 30px 0 0; color: #8c2525; font-size: 14px; line-height: 1.5; }
     h1 { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 2rem; line-height: 1.4; margin: 22px 0 28px; overflow-wrap: anywhere; }
     .subtitle { font-size: 1.0625rem; color: #555; line-height: 1.8; margin: -12px 0 32px; }
+    .audio-guide { margin: 28px 0 36px; padding: 20px; border: 1px solid #e7dfd4; border-radius: 12px; background: #faf7f2; }
+    .audio-guide h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 1.125rem; }
+    .audio-note { margin: 0 0 14px; color: #626262; font-size: .875rem; line-height: 1.7; }
+    audio { display: block; width: 100%; min-width: 0; }
+    .audio-link { display: inline-block; margin-top: 14px; color: #8c2525; font-size: .875rem; text-underline-offset: 3px; }
     h2 { font-size: 1.375rem; line-height: 1.6; margin: 40px 0 20px; padding-top: 24px; border-top: 1px solid #ddd; }
     article { font-size: 1.125rem; line-height: 1.9; overflow-wrap: anywhere; }
     p { margin: 0 0 1.25em; white-space: pre-line; }
@@ -62,6 +78,15 @@ for (const location of data.locations) {
     ${content.draft ? `<span class="status">${escapeHtml(content.statusLabel || '内容准备中')}</span>` : ''}
     <h1>${title}</h1>
     ${content.subtitle ? `<p class="subtitle">${escapeHtml(content.subtitle)}</p>` : ''}
+    ${content.audio ? `<section class="audio-guide" aria-labelledby="audio-title">
+      <h2 id="audio-title">${content.draft ? '试听测试语音' : '聆听作品讲解'}</h2>
+      <p class="audio-note">普通话 · AI 配音 · ${duration}<br>点击下方播放按钮收听，可暂停或拖动进度。</p>
+      <audio controls preload="none" aria-label="${title}，普通话讲解">
+        <source src="${escapeHtml(content.audio.src)}" type="audio/mpeg">
+        您的浏览器暂不支持内嵌播放，请使用下方链接收听。
+      </audio>
+      <a class="audio-link" href="${escapeHtml(content.audio.src)}">无法播放？单独打开音频</a>
+    </section>` : ''}
     <article aria-label="导览正文">
       ${renderParagraphs(content.paragraphs)}
       ${(content.sections || []).map(section => `<section><h2>${escapeHtml(section.title)}</h2>\n      ${renderParagraphs(section.paragraphs)}</section>`).join('\n      ')}
