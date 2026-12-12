@@ -13,8 +13,9 @@ import edge_tts
 from mutagen.mp3 import MP3
 
 ROOT = Path(__file__).resolve().parents[1]
-VOICE = "zh-CN-XiaoxiaoNeural"
-RATE = "-8%"
+VOICE = "zh-CN-YunjianNeural"
+RATE = "-10%"
+PITCH = "-6Hz"
 
 
 def narration(content):
@@ -25,7 +26,8 @@ def narration(content):
     for section in content.get("sections", []):
         parts.append(section["title"])
         parts.extend(section["paragraphs"])
-    text = "\n\n".join(parts)
+    # Give titles a sentence boundary so they don't run into the next paragraph.
+    text = "\n\n".join(part if part.endswith(("。", "！", "？", "!", "?")) else part + "。" for part in parts)
     # Spell out dimensions and years so their spoken form is unambiguous.
     for source, spoken in {
         " · ": "，",
@@ -34,6 +36,8 @@ def narration(content):
         "1982年": "一九八二年",
         "1985年": "一九八五年",
         "入口 B": "入口B",
+        "周东申以刀为笔，以线为魂。": "周东申，以刀为笔，以线为魂。",
+        "不是让人看到十万条刀痕，而是让人忘记刀痕，看到生命。": "不是让人看到十万条刀痕。而是，让人忘记刀痕，看到生命。",
     }.items():
         text = text.replace(source, spoken)
     return text
@@ -51,7 +55,7 @@ async def main():
             text = narration(content)
             target = Path(temporary) / f"{content_id}.mp3"
             metadata = Path(temporary) / f"{content_id}.jsonl"
-            await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(target), str(metadata))
+            await edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH).save(str(target), str(metadata))
             info = MP3(target).info
             if info.length < 2 or target.stat().st_size < 4096:
                 raise RuntimeError(f"Incomplete audio for {content_id}")
@@ -68,6 +72,7 @@ async def main():
             content["audio"] = {
                 "src": f"/audio/{filename}",
                 "durationSeconds": round(info.length, 2),
+                "voiceLabel": "普通话男声",
             }
             print(f"{content_id}: {info.length:.1f}s, {len(audio_bytes)} bytes, {info.sample_rate} Hz, {info.channels} channel(s)", flush=True)
     # Update the content bindings only after every recording succeeds.

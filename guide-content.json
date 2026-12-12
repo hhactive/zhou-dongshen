@@ -63,8 +63,9 @@
         }
       ],
       "audio": {
-        "src": "/audio/green-nanny-a2ffbc0c20f6.mp3",
-        "durationSeconds": 281.9
+        "src": "/audio/green-nanny-3568542c9f8d.mp3",
+        "durationSeconds": 286.94,
+        "voiceLabel": "普通话男声"
       }
     },
     "test-b": {
@@ -76,8 +77,9 @@
         "正式内容将于稍后更新。"
       ],
       "audio": {
-        "src": "/audio/test-b-f05cdd1e99e1.mp3",
-        "durationSeconds": 7.68
+        "src": "/audio/test-b-f09b8d85f8b1.mp3",
+        "durationSeconds": 8.26,
+        "voiceLabel": "普通话男声"
       }
     }
   }

@@ -25,7 +25,8 @@ for (const location of data.locations) {
   if (content.audio !== undefined) {
     const audio = content.audio;
     if (!audio || !/^\/audio\/[a-z0-9][a-z0-9.-]*\.mp3$/.test(audio.src)
-        || !Number.isFinite(audio.durationSeconds) || audio.durationSeconds <= 0) {
+        || !Number.isFinite(audio.durationSeconds) || audio.durationSeconds <= 0
+        || (audio.voiceLabel !== undefined && typeof audio.voiceLabel !== 'string')) {
       throw new Error(`Invalid audio for ${location.id}`);
     }
     const audioFile = await stat(path.join(root, audio.src));
@@ -80,7 +81,7 @@ for (const location of data.locations) {
     ${content.subtitle ? `<p class="subtitle">${escapeHtml(content.subtitle)}</p>` : ''}
     ${content.audio ? `<section class="audio-guide" aria-labelledby="audio-title">
       <h2 id="audio-title">${content.draft ? '试听测试语音' : '聆听作品讲解'}</h2>
-      <p class="audio-note">普通话 · AI 配音 · ${duration}<br>点击下方播放按钮收听，可暂停或拖动进度。</p>
+      <p class="audio-note">${escapeHtml(content.audio.voiceLabel || '普通话')} · AI 配音 · ${duration}<br>点击下方播放按钮收听，可暂停或拖动进度。</p>
       <audio controls preload="none" aria-label="${title}，普通话讲解">
         <source src="${escapeHtml(content.audio.src)}" type="audio/mpeg">
         您的浏览器暂不支持内嵌播放，请使用下方链接收听。
