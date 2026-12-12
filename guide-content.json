@@ -1,0 +1,16 @@
+{
+  "locations": [
+    { "id": "001", "label": "导览入口 A", "contentId": "preparing" },
+    { "id": "002", "label": "导览入口 B", "contentId": "preparing" }
+  ],
+  "contents": {
+    "preparing": {
+      "title": "展览导览",
+      "draft": true,
+      "paragraphs": [
+        "正式展览内容准备中。",
+        "这里将展示作品介绍与展览文字，欢迎稍后再来。"
+      ]
+    }
+  }
+}
