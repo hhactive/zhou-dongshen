@@ -3,7 +3,7 @@
 - A：`https://dongshenzhou.com/q/001/`
 - B：`https://dongshenzhou.com/q/002/`
 
-入口路径应永久保留。A 已录入用户提供的《绿色保姆》讲解正文；B 为明确标注的测试页。用户反馈文字页在国内访问很快。A、B 的 PNG/SVG 印刷二维码已生成，归档于「东申」资料项目的 `assets/qr/`；音频播放和实际印刷纸样需在用户的微信里继续实测。
+入口路径应永久保留。A 为《绿色保姆》讲解，B 为《三月的歌》讲解，均已录入用户提供的正式正文。用户反馈文字页在国内访问很快。A、B 的 PNG/SVG 印刷二维码已生成，归档于「东申」资料项目的 `assets/qr/`；音频播放和实际印刷纸样需在用户的微信里继续实测。
 
 ## 更新内容
 
@@ -18,7 +18,7 @@
 
 ## 音频播放与更换
 
-A 使用完整普通话讲解，B 使用短测试语音。页面采用浏览器原生音频控件，支持播放、暂停和拖动进度，无自动播放，明确标注 AI 配音。默认使用 24 kbps 单声道流畅版：优先 AAC/M4A，提供低码率 MP3 兼容来源和单独打开链接。原 48 kbps MP3 保留，可手动选择“原音质”。
+A、B 均使用完整普通话男声讲解。页面采用浏览器原生音频控件，支持播放、暂停和拖动进度，无自动播放，明确标注 AI 配音。默认使用 24 kbps 单声道流畅版：优先 AAC/M4A，提供低码率 MP3 兼容来源和单独打开链接。原 48 kbps MP3 保留，可手动选择“原音质”。
 
 M4A 的时长等元数据放在媒体数据之前，`preload="metadata"` 提示浏览器提前读取信息；具体预加载行为由浏览器和网络策略决定，不保证只下载固定字节数。播放器用同页内联 JavaScript 增强：切换音质或重新连接时保留进度，等待约 8 秒仍未就绪时提示重试，AAC 解码失败时尝试低码率 MP3。文字和基本原生播放不依赖 JavaScript。没有播放中自动升档，以免切换文件带来新的等待；也不依赖 iPhone 未普遍支持的网络速度检测接口。
 
@@ -37,10 +37,10 @@ M4A 的时长等元数据放在媒体数据之前，`preload="metadata"` 提示�
 
 当前使用 [edge-tts](https://github.com/rany2/edge-tts) 开源客户端生成，普通话男声 `zh-CN-YunjianNeural`，语速 `-10%`、音高 `-6Hz`，通过标题和收尾处的标点调整朗读停顿，方向为成熟、浑厚、有叙述感。当前接口不支持单独的情绪或年龄控制，听感需以实际试听为准。第一版曾使用女声，现已替换。客户端调用在线语音服务，并非本地开源语音模型；无需新增付费账户或 API 密钥。观众只从本站读取提前生成的 MP3，播放不调用该语音服务。
 
-复现生成：在网站仓库外创建 Python 虚拟环境，安装 `scripts/requirements-voice.txt` 和 `scripts/requirements-audio.txt`。只更新 A 时执行 `python scripts/generate-guide-audio.py green-nanny`；只更新 B 时传入 `test-b`；不传内容 ID 时会重新生成所有入口绑定的内容。脚本检查结尾语句和 MP3 时长，生成带内容摘要的新文件名，最后写入所选内容的音频绑定。生成时将尺寸、年份和日期转换为中文读法，网页仍保留数字。
+复现生成：在网站仓库外创建 Python 虚拟环境，安装 `scripts/requirements-voice.txt` 和 `scripts/requirements-audio.txt`。只更新 A 时执行 `python scripts/generate-guide-audio.py green-nanny`；只更新 B 时传入 `song-of-march`；不传内容 ID 时会重新生成所有入口绑定的内容。脚本检查结尾语句和 MP3 时长，生成带内容摘要的新文件名，最后写入所选内容的音频绑定。生成时将尺寸、年份和日期转换为中文读法，网页仍保留数字。
 
-流畅版转换：在 macOS 执行 `python scripts/prepare-guide-audio.py green-nanny`（B 用 `test-b`，不传 ID 则处理全部绑定内容）。脚本使用系统 `afconvert` 和开源 `lameenc`，从当前原音频生成 24 kbps AAC/M4A 及 MP3，核对时长和 M4A 元数据位置，写入 `fastSrc`、`fastMp3Src` 和 `fastBitrateKbps`。最后执行 `node scripts/build-guides.mjs` 和 `node --test scripts/audio-player.test.mjs`，提交配置、音频、生成的 HTML 及相关脚本。已有音频保留，防止旧页面缓存引用失效。
+流畅版转换：在 macOS 执行 `python scripts/prepare-guide-audio.py green-nanny`（B 用 `song-of-march`，不传 ID 则处理全部绑定内容）。脚本使用系统 `afconvert` 和开源 `lameenc`，从当前原音频生成 24 kbps AAC/M4A 及 MP3，核对时长和 M4A 元数据位置，写入 `fastSrc`、`fastMp3Src` 和 `fastBitrateKbps`。最后执行 `node scripts/build-guides.mjs` 和 `node --test scripts/audio-player.test.mjs`，提交配置、音频、生成的 HTML 及相关脚本。已有音频保留，防止旧页面缓存引用失效。
 
-A 当前采用用户在 2026-12-12 提供的新版讲解：副标题为“——世界纪录作品《绿色保姆》”，正文共 18 段，不再使用原先的三个章节。本次加载优化未改动两份讲解的正文和男声音源。
+A 当前采用用户在 2026-12-12 提供的新版讲解：副标题为“——世界纪录作品《绿色保姆》”，正文共 18 段，不再使用原先的三个章节。B 已从测试内容换为同日提供的《三月的歌》，正文共 13 段，内容 ID 改为 `song-of-march`，入口仍为 `/q/002/`，不再显示测试标记。旧测试音频保留以兼容旧页面缓存。
 
 大陆可达性与微信播放应在展馆网络实测，静态页面减重不等于托管网络已获得保证。
