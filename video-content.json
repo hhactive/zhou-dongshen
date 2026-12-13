@@ -1,0 +1,16 @@
+{
+  "videos": [
+    {
+      "id": "001",
+      "label": "视频 1",
+      "title": "木刻艺术影像",
+      "src": "/media/videos/v001-dad66dce4736.mp4",
+      "poster": "/media/videos/v001-152ef819c8ef.jpg",
+      "durationSeconds": 265.2,
+      "width": 960,
+      "height": 544,
+      "publishedAt": "2026-12-13",
+      "status": "active"
+    }
+  ]
+}

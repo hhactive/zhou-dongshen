@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "domain": "dongshenzhou.com",
+  "entries": [
+    {
+      "code": "Q001",
+      "kind": "guide",
+      "label": "导览入口 A",
+      "title": "方寸天地 · 十万刀 · 万物共生",
+      "path": "/q/001/",
+      "contentId": "green-nanny",
+      "status": "active",
+      "qrFile": "东申导览-A-二维码.svg",
+      "url": "https://dongshenzhou.com/q/001/"
+    },
+    {
+      "code": "Q002",
+      "kind": "guide",
+      "label": "导览入口 B",
+      "title": "三月的歌",
+      "path": "/q/002/",
+      "contentId": "song-of-march",
+      "status": "active",
+      "qrFile": "东申导览-B-二维码.svg",
+      "url": "https://dongshenzhou.com/q/002/"
+    },
+    {
+      "code": "Q003",
+      "kind": "guide",
+      "label": "导览入口 C",
+      "title": "郁田果园的神医",
+      "path": "/q/003/",
+      "contentId": "orchard-healer",
+      "status": "active",
+      "qrFile": "东申导览-C-二维码.svg",
+      "url": "https://dongshenzhou.com/q/003/"
+    },
+    {
+      "code": "Q004",
+      "kind": "guide",
+      "label": "导览入口 D",
+      "title": "《堂吉诃德》",
+      "path": "/q/004/",
+      "contentId": "don-quixote",
+      "status": "active",
+      "qrFile": "东申导览-D-二维码.svg",
+      "url": "https://dongshenzhou.com/q/004/"
+    },
+    {
+      "code": "V001",
+      "kind": "video",
+      "label": "视频 1",
+      "title": "木刻艺术影像",
+      "path": "/v/001/",
+      "contentId": "video-001",
+      "status": "active",
+      "qrFile": "东申视频-V001-二维码.svg",
+      "url": "https://dongshenzhou.com/v/001/"
+    }
+  ]
+}

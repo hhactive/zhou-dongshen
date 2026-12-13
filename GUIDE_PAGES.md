@@ -1,5 +1,7 @@
 # 固定导览入口
 
+所有已分配入口统一记录在 `LINK_REGISTER.md` 和 `link-registry.json`。作品导览编号 Q001–Q004 对应现有 A–D；视频另用 V001 起编号，见 `VIDEO_PAGES.md`。新增或改名后运行 `node scripts/build-link-registry.mjs` 同步台账，已印刷的固定路径不可改动。
+
 | 入口 | 内容 | 固定网址 | 内容 ID |
 |---|---|---|---|
 | A | 绿色保姆 | `https://dongshenzhou.com/q/001/` | `green-nanny` |
@@ -50,3 +52,7 @@ A 当前采用用户在 2026-12-12 提供的新版讲解：副标题为“——
 C、D 在 2026-12-13 新增。C 正文共 15 段；D 正文共 11 段，副标题字段另保留“——理想与现实之间的人生哲思”及“周东申｜木面木刻｜1996年”署名信息。音频朗读将署名分隔线转换为停顿，网页保留原文。只更新 C、D 时，依次执行 `python scripts/generate-guide-audio.py orchard-healer don-quixote`、`python scripts/prepare-guide-audio.py orchard-healer don-quixote` 和 `node scripts/build-guides.mjs`；不要重新生成无需修改的 A、B 音频。
 
 大陆可达性与微信播放应在展馆网络实测，静态页面减重不等于托管网络已获得保证。
+
+## A 的局部停顿修正
+
+2026-12-13 用户确认“大英图／书馆”之间存在不自然间隔。修正记录在 `audio-edits.json`，使用 `python scripts/apply-audio-edit.py a-british-library` 从原始摘要锁定的 MP3 解码，仅去除 70.100–70.220 秒的低电平空白并加入 5 ms 平滑衔接，合计缩短 125 ms。随后执行流畅版转换与页面生成。脚本核对源文件摘要、空白音量和当前音频版本，防止误剪新版文件或重复叠加修正。正文和其他句子不变。若未来重生成整段 TTS，应重新复听此词，不能把旧音频的绝对时间套到新录音。

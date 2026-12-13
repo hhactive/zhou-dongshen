@@ -1,0 +1,13 @@
+{
+  "a-british-library": {
+    "contentId": "green-nanny",
+    "source": "/audio/green-nanny-ec9dba896ad5.mp3",
+    "sourceSha256": "ec9dba896ad5ffe0fda3be541188a9153652a0e133f80bd34d15dba2c2f56433",
+    "removeStartSeconds": 70.1,
+    "removeEndSeconds": 70.22,
+    "crossfadeMilliseconds": 5,
+    "maxRemovedRms": 80,
+    "reason": "用户确认大英图／书馆之间断开；仅缩短图与书之间的低电平空白，保留原读音、音色和正文。",
+    "date": "2026-12-13"
+  }
+}
