@@ -6,13 +6,15 @@ import vm from 'node:vm';
 const script = readFileSync(new URL('./audio-player.js', import.meta.url), 'utf8');
 
 function setup() {
-  const element = () => Object.assign(new EventTarget(), { textContent: '', hidden: true });
+  const element = () => Object.assign(new EventTarget(), { textContent: '', hidden: true, dataset: {}, attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; } });
   const audio = Object.assign(element(), {
     currentTime: 0, duration: NaN, paused: true, ended: false, readyState: 0,
     src: '/fast.m4a', playCount: 0, loadCount: 0,
     seekable: { length: 1, start: () => 0, end: () => 188 },
     canPlayType: () => 'probably',
-    load() { this.loadCount++; this.currentTime = 0; this.duration = NaN; this.readyState = 0; this.paused = true; },
+    load() { this.loadCount++; this.currentTime = 0; this.duration = NaN; this.readyState = 0; this.paused = true; this.error = null; },
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); },
     play() { this.playCount++; this.paused = false; this.dispatchEvent(new Event('play')); return Promise.resolve(); }
   });
   const elements = {
@@ -21,7 +23,12 @@ function setup() {
     '[data-audio-quality]': Object.assign(element(), { value: 'fast' }),
     '[data-audio-retry]': element(),
     '[data-audio-status]': element(),
-    '[data-audio-direct]': Object.assign(element(), { href: '/fast.mp3' })
+    '[data-audio-direct]': Object.assign(element(), { href: '/fast.mp3' }),
+    '[data-audio-primary]': element(),
+    '[data-audio-primary-label]': element(),
+    '[data-audio-play-icon]': element(),
+    '[data-audio-pause-icon]': element(),
+    '[data-audio-options]': Object.assign(element(), { open: false })
   };
   const timers = new Map();
   let nextTimer = 0;
@@ -34,6 +41,10 @@ function setup() {
   return {
     audio, timers,
     status: elements['[data-audio-status]'], tools: elements['[data-audio-tools]'], direct: elements['[data-audio-direct]'],
+    primary: elements['[data-audio-primary]'], label: elements['[data-audio-primary-label]'],
+    playIcon: elements['[data-audio-play-icon]'], pauseIcon: elements['[data-audio-pause-icon]'],
+    options: elements['[data-audio-options]'],
+    tap() { elements['[data-audio-primary]'].dispatchEvent(new Event('click')); },
     fire: name => audio.dispatchEvent(new Event(name)),
     metadata() { audio.duration = 188; audio.readyState = 1; audio.dispatchEvent(new Event('loadedmetadata')); },
     retry() { elements['[data-audio-retry]'].dispatchEvent(new Event('click')); },
@@ -78,6 +89,7 @@ test('slow start shows retry guidance after eight seconds and pause cancels it',
   assert.equal(p.timers.size, 1);
   p.timeout();
   assert.match(p.status.textContent, /连接较慢/);
+  assert.equal(p.options.open, true);
   p.fire('waiting');
   p.audio.paused = true; p.fire('pause');
   assert.equal(p.timers.size, 0);
@@ -138,4 +150,77 @@ test('a quality change immediately after pausing must not restart playback', () 
   p.quality('original');
   assert.equal(p.audio.playCount, 1);
   assert.equal(p.audio.paused, true);
+});
+
+test('large button starts on the tap, pauses, and resumes at the same position', () => {
+  const p = setup();
+  assert.equal(p.primary.hidden, false);
+  assert.equal(p.label.textContent, '播放讲解');
+  assert.equal(p.audio.playCount, 0);
+  p.tap();
+  assert.equal(p.audio.playCount, 1);
+  p.fire('playing');
+  assert.equal(p.label.textContent, '暂停讲解');
+  assert.equal(p.pauseIcon.hidden, false);
+  assert.equal(p.playIcon.hidden, true);
+  p.audio.currentTime = 37;
+  p.tap();
+  assert.equal(p.audio.paused, true);
+  assert.equal(p.label.textContent, '继续播放');
+  p.tap();
+  assert.equal(p.audio.currentTime, 37);
+  assert.equal(p.audio.playCount, 2);
+});
+
+test('pending playback can be cancelled; stale promise and queued play events do not reset the button', async () => {
+  const p = setup();
+  let rejectPlay;
+  p.audio.play = () => new Promise((_, reject) => { rejectPlay = reject; });
+  p.tap();
+  assert.equal(p.label.textContent, '加载中 · 可暂停');
+  p.tap();
+  p.fire('play'); p.fire('playing');
+  rejectPlay({ name: 'NotAllowedError' });
+  await Promise.resolve();
+  assert.equal(p.audio.paused, true);
+  assert.equal(p.label.textContent, '播放讲解');
+  assert.match(p.status.textContent, /已暂停/);
+});
+
+test('native playback controls, source changes, and ended playback keep the large button in sync', () => {
+  const p = setup();
+  p.audio.play(); p.fire('playing');
+  assert.equal(p.label.textContent, '暂停讲解');
+  p.audio.currentTime = 47; p.audio.pause();
+  p.quality('original');
+  assert.equal(p.label.textContent, '继续播放');
+  p.metadata();
+  assert.equal(p.audio.currentTime, 47);
+  p.audio.currentTime = 188; p.audio.ended = true; p.fire('ended');
+  assert.equal(p.label.textContent, '重新播放');
+  p.tap();
+  assert.equal(p.audio.currentTime, 0);
+  assert.equal(p.audio.paused, false);
+});
+
+test('playback rejection and media errors expose help and permit retry from the large button', async () => {
+  const p = setup();
+  p.audio.play = () => Promise.reject({ name: 'NotAllowedError' });
+  p.tap(); await Promise.resolve();
+  assert.equal(p.label.textContent, '重试播放');
+  assert.equal(p.options.open, true);
+  p.audio.error = { code: 2 }; p.audio.paused = false; p.fire('error');
+  const priorLoads = p.audio.loadCount;
+  p.tap();
+  assert.equal(p.audio.loadCount, priorLoads + 1);
+  await Promise.resolve();
+});
+
+test('a stalled download with enough buffered audio must not display loading during playback', () => {
+  const p = setup();
+  p.audio.readyState = 4;
+  p.tap(); p.fire('playing'); p.fire('stalled');
+  assert.equal(p.label.textContent, '暂停讲解');
+  assert.equal(p.timers.size, 0);
+  assert.equal(p.options.open, false);
 });

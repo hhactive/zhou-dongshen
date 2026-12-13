@@ -12,28 +12,37 @@
     * { box-sizing: border-box; }
     html { background: #fff; color: #242424; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
     body { margin: 0; border-top: 5px solid #9b2929; }
-    main { max-width: 740px; margin: 0 auto; padding: 36px 24px 56px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid #ddd; font-size: 16px; line-height: 1.6; }
+    main { max-width: 740px; margin: 0 auto; padding: 24px 20px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid #ddd; font-size: 15px; line-height: 1.6; }
     .brand { font-weight: 650; letter-spacing: .12em; }
     .location { color: #626262; }
     .status { display: inline-block; margin: 30px 0 0; color: #8c2525; font-size: 14px; line-height: 1.5; }
-    h1 { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 2rem; line-height: 1.4; margin: 22px 0 28px; overflow-wrap: anywhere; }
-    .subtitle { font-size: 1.0625rem; color: #555; line-height: 1.8; margin: -12px 0 32px; }
-    .audio-guide { margin: 28px 0 36px; padding: 20px; border: 1px solid #e7dfd4; border-radius: 12px; background: #faf7f2; }
-    .audio-guide h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 1.125rem; }
-    .audio-note { margin: 0 0 14px; color: #626262; font-size: .875rem; line-height: 1.7; }
-    audio { display: block; width: 100%; min-width: 0; }
-    .audio-link { display: inline-block; margin-top: 14px; color: #8c2525; font-size: .875rem; text-underline-offset: 3px; }
-    .audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: .875rem; }
-    .audio-tools[hidden] { display: none; }
+    h1 { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.75rem; line-height: 1.4; margin: 20px 0 12px; overflow-wrap: anywhere; }
+    .subtitle { font-size: 1rem; color: #555; line-height: 1.7; margin: 0 0 20px; }
+    .audio-guide { margin: 22px 0 30px; padding: 18px 16px 6px; border: 1px solid #e7dfd4; border-radius: 16px; background: #faf7f2; }
+    .audio-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .audio-guide h2 { margin: 0; padding: 0; border: 0; font-size: 1.125rem; }
+    .audio-duration { color: #626262; font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .audio-note { margin: 4px 0 14px; color: #626262; font-size: .8125rem; line-height: 1.6; }
+    .audio-primary { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 16px 12px; border: 0; border-radius: 12px; background: #8c2525; color: #fff; font: inherit; font-size: 1.375rem; font-weight: 650; line-height: 1.4; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; box-shadow: 0 3px 8px #8c252522; }
+    .audio-primary:active { background: #6f1d1d; }
+    .audio-primary:focus-visible, summary:focus-visible { outline: 3px solid #242424; outline-offset: 4px; }
+    .audio-primary svg { flex: 0 0 28px; width: 28px; height: 28px; fill: currentColor; }
+    .audio-primary[hidden], .audio-primary svg[hidden], .audio-tools[hidden] { display: none; }
+    .audio-primary[data-state="loading"] { font-size: 1.125rem; }
+    audio { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 14px; }
+    .audio-link { display: inline-flex; align-items: center; min-height: 44px; color: #8c2525; font-size: .875rem; line-height: 1.6; text-underline-offset: 3px; }
+    .audio-options { margin-top: 12px; border-top: 1px solid #e7dfd4; }
+    .audio-options summary { min-height: 48px; padding: 13px 0; color: #626262; font-size: .875rem; line-height: 1.6; cursor: pointer; }
+    .audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 6px; font-size: .875rem; }
     .audio-tools select, .audio-tools button { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; color: #242424; background: #fff; border: 1px solid #bfb6aa; border-radius: 6px; }
     .audio-tools button { cursor: pointer; }
-    .audio-status { margin: 14px 0 0; font-size: .875rem; line-height: 1.7; color: #555; min-height: 1.7em; }
+    .audio-status { margin: 8px 0 0; font-size: .8125rem; line-height: 1.7; color: #626262; min-height: 1.7em; }
     h2 { font-size: 1.375rem; line-height: 1.6; margin: 40px 0 20px; padding-top: 24px; border-top: 1px solid #ddd; }
     article { font-size: 1.125rem; line-height: 1.9; overflow-wrap: anywhere; }
     p { margin: 0 0 1.25em; white-space: pre-line; }
     footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 14px; color: #626262; line-height: 1.7; }
-    @media (min-width: 700px) { main { padding-top: 56px; } h1 { font-size: 2.4rem; } }
+    @media (min-width: 700px) { main { padding: 48px 24px 56px; } h1 { font-size: 2.4rem; } .audio-guide { padding: 22px 24px 8px; } }
   </style>
 </head>
 <body>
@@ -43,19 +52,27 @@
     <h1>三月的歌</h1>
 
     <section class="audio-guide" aria-labelledby="audio-title" data-audio-guide data-original-src="/audio/song-of-march-a1c91e5fec88.mp3" data-fast-src="/audio/song-of-march-fast-bee8328d3280.m4a" data-fast-mp3-src="/audio/song-of-march-fast-50c2bc476735.mp3">
-      <h2 id="audio-title">聆听作品讲解</h2>
-      <p class="audio-note">普通话男声 · AI 配音 · 2:06<br>优先使用流畅版，减少加载等待。</p>
+      <div class="audio-heading"><h2 id="audio-title">聆听作品讲解</h2><span class="audio-duration">2:06</span></div>
+      <p class="audio-note">普通话男声 · AI 配音</p>
+      <button class="audio-primary" type="button" data-audio-primary hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-audio-play-icon><path d="M7 3.5v17L21 12z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-audio-pause-icon hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+        <span data-audio-primary-label>播放讲解</span>
+      </button>
       <audio controls preload="metadata" aria-label="三月的歌，普通话讲解">
         <source src="/audio/song-of-march-fast-bee8328d3280.m4a" type="audio/mp4">
         <source src="/audio/song-of-march-fast-50c2bc476735.mp3" type="audio/mpeg">
         您的浏览器暂不支持内嵌播放，请使用下方链接收听。
       </audio>
-      <div class="audio-tools" data-audio-tools hidden>
+      <p class="audio-status" data-audio-status role="status" aria-live="polite">点击播放开始收听，可随时暂停。</p>
+      <details class="audio-options" data-audio-options>
+        <summary>音质与播放帮助</summary>
+        <div class="audio-tools" data-audio-tools hidden>
         <label for="audio-quality">音质 <select id="audio-quality" data-audio-quality><option value="fast">流畅（默认）</option><option value="original">原音质</option></select></label>
         <button type="button" data-audio-retry>重新连接</button>
-      </div>
-      <p class="audio-status" data-audio-status role="status" aria-live="polite">点击播放器中的播放按钮开始收听。</p>
-      <a class="audio-link" data-audio-direct href="/audio/song-of-march-fast-50c2bc476735.mp3">无法播放？单独打开流畅版音频</a>
+        </div>
+        <a class="audio-link" data-audio-direct href="/audio/song-of-march-fast-50c2bc476735.mp3">无法播放？单独打开流畅版音频</a>
+      </details>
     </section>
     <article aria-label="导览正文">
       <p>春天是有颜色的，也是有声音的。</p>
@@ -84,6 +101,11 @@
     const retry = guide.querySelector('[data-audio-retry]');
     const status = guide.querySelector('[data-audio-status]');
     const direct = guide.querySelector('[data-audio-direct]');
+    const primary = guide.querySelector('[data-audio-primary]');
+    const primaryLabel = guide.querySelector('[data-audio-primary-label]');
+    const playIcon = guide.querySelector('[data-audio-play-icon]');
+    const pauseIcon = guide.querySelector('[data-audio-pause-icon]');
+    const options = guide.querySelector('[data-audio-options]');
     if (!audio || !tools || !retry || !status || !direct) return;
 
     const fastAac = guide.dataset.fastSrc;
@@ -100,15 +122,29 @@
     const source = () => mode === 'original' ? original
       : audio.canPlayType('audio/mp4') && !triedMp3 ? fastAac : fastMp3;
     const say = (message) => { status.textContent = message; };
+    const showHelp = () => { if (options) options.open = true; };
+    const updatePrimary = (state) => {
+      if (!primary || !primaryLabel) return;
+      const labels = { idle: '播放讲解', loading: '加载中 · 可暂停', playing: '暂停讲解',
+        paused: audio.currentTime > 0 || restoreTime > 0 ? '继续播放' : '播放讲解', ended: '重新播放', error: '重试播放' };
+      primary.dataset.state = state;
+      primaryLabel.textContent = labels[state];
+      primary.setAttribute('aria-label', labels[state]);
+      const active = state === 'playing' || state === 'loading';
+      if (playIcon) playIcon.hidden = active;
+      if (pauseIcon) pauseIcon.hidden = !active;
+    };
     const stopWaiting = () => { clearTimeout(timer); timer = undefined; };
     const waiting = () => {
-      if (!desiredPlayback || audio.paused) return;
+      if (!desiredPlayback || audio.paused || audio.readyState >= 3) return;
+      updatePrimary('loading');
       say(`正在加载${modeLabel()}，请稍候…`);
       // A repeated stalled/waiting event must not keep postponing the notice.
       if (timer === undefined) timer = setTimeout(() => {
         timer = undefined;
         if (desiredPlayback && !audio.paused && audio.readyState < 3) {
           say('连接较慢。可点“重新连接”，或使用下方链接单独打开音频。');
+          showHelp();
         }
       }, 8000);
     };
@@ -131,19 +167,24 @@
     };
     const requestPlay = () => {
       const currentGeneration = generation;
+      updatePrimary('loading');
       try {
         const result = audio.play();
         if (result && result.catch) result.catch((error) => {
           if (currentGeneration !== generation || error.name === 'AbortError') return;
           desiredPlayback = false;
           stopWaiting();
+          updatePrimary('error');
+          showHelp();
           say(error.name === 'NotAllowedError'
-            ? '请再点一次播放器中的播放按钮。'
+            ? '请再点一次播放按钮。'
             : '暂时未能播放。请点“重新连接”，或单独打开音频。');
         });
       } catch (_) {
         desiredPlayback = false;
         stopWaiting();
+        updatePrimary('error');
+        showHelp();
         say('暂时未能播放。请点“重新连接”，或单独打开音频。');
       }
     };
@@ -158,16 +199,23 @@
       audio.load();
       // Keep this within the user's click/change event for iPhone playback permission.
       if (shouldPlay) requestPlay();
-      else say(`已选择${modeLabel()}，点击播放收听。`);
+      else {
+        updatePrimary(time > 0 ? 'paused' : 'idle');
+        say(`已选择${modeLabel()}，点击播放收听。`);
+      }
     };
 
     audio.addEventListener('play', () => {
+      if (audio.paused) return;
       desiredPlayback = true;
+      updatePrimary('playing');
       waiting();
     });
     audio.addEventListener('playing', () => {
+      if (audio.paused) return;
       desiredPlayback = true;
       stopWaiting();
+      updatePrimary('playing');
       say(`正在播放 · ${modeLabel()}`);
     });
     audio.addEventListener('waiting', waiting);
@@ -190,12 +238,14 @@
       if (!audio.paused) return;
       desiredPlayback = false;
       stopWaiting();
+      updatePrimary(audio.ended ? 'ended' : 'paused');
       say(`已暂停 · ${modeLabel()}`);
     });
     audio.addEventListener('ended', () => {
       desiredPlayback = false;
       lastPosition = 0;
       stopWaiting();
+      updatePrimary('ended');
       say('播放结束，可再次播放。');
     });
     audio.addEventListener('error', () => {
@@ -206,8 +256,35 @@
         return;
       }
       desiredPlayback = false;
+      updatePrimary('error');
+      showHelp();
       say('音频暂时未能加载。请点“重新连接”，或单独打开音频。');
     });
+    if (primary && primaryLabel) {
+      primary.addEventListener('click', () => {
+        if (audio.error) {
+          changeSource(true, position());
+          return;
+        }
+        if (desiredPlayback || !audio.paused) {
+          // Cancel a pending play promise as well as already-playing audio.
+          generation += 1;
+          desiredPlayback = false;
+          stopWaiting();
+          audio.pause();
+          updatePrimary('paused');
+          say(`已暂停 · ${modeLabel()}`);
+          return;
+        }
+        generation += 1;
+        desiredPlayback = true;
+        if (audio.ended) audio.currentTime = 0;
+        // Invoke play synchronously from the tap, including in iPhone WeChat.
+        requestPlay();
+      });
+      updatePrimary('idle');
+      primary.hidden = false;
+    }
     retry.addEventListener('click', () => changeSource(true, position()));
     if (quality) quality.addEventListener('change', () => {
       const shouldPlay = !audio.paused;

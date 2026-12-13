@@ -67,28 +67,37 @@ for (const location of data.locations) {
     * { box-sizing: border-box; }
     html { background: #fff; color: #242424; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
     body { margin: 0; border-top: 5px solid #9b2929; }
-    main { max-width: 740px; margin: 0 auto; padding: 36px 24px 56px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid #ddd; font-size: 16px; line-height: 1.6; }
+    main { max-width: 740px; margin: 0 auto; padding: 24px 20px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid #ddd; font-size: 15px; line-height: 1.6; }
     .brand { font-weight: 650; letter-spacing: .12em; }
     .location { color: #626262; }
     .status { display: inline-block; margin: 30px 0 0; color: #8c2525; font-size: 14px; line-height: 1.5; }
-    h1 { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 2rem; line-height: 1.4; margin: 22px 0 28px; overflow-wrap: anywhere; }
-    .subtitle { font-size: 1.0625rem; color: #555; line-height: 1.8; margin: -12px 0 32px; }
-    .audio-guide { margin: 28px 0 36px; padding: 20px; border: 1px solid #e7dfd4; border-radius: 12px; background: #faf7f2; }
-    .audio-guide h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 1.125rem; }
-    .audio-note { margin: 0 0 14px; color: #626262; font-size: .875rem; line-height: 1.7; }
-    audio { display: block; width: 100%; min-width: 0; }
-    .audio-link { display: inline-block; margin-top: 14px; color: #8c2525; font-size: .875rem; text-underline-offset: 3px; }
-    .audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: .875rem; }
-    .audio-tools[hidden] { display: none; }
+    h1 { font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 1.75rem; line-height: 1.4; margin: 20px 0 12px; overflow-wrap: anywhere; }
+    .subtitle { font-size: 1rem; color: #555; line-height: 1.7; margin: 0 0 20px; }
+    .audio-guide { margin: 22px 0 30px; padding: 18px 16px 6px; border: 1px solid #e7dfd4; border-radius: 16px; background: #faf7f2; }
+    .audio-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .audio-guide h2 { margin: 0; padding: 0; border: 0; font-size: 1.125rem; }
+    .audio-duration { color: #626262; font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .audio-note { margin: 4px 0 14px; color: #626262; font-size: .8125rem; line-height: 1.6; }
+    .audio-primary { display: flex; justify-content: center; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 16px 12px; border: 0; border-radius: 12px; background: #8c2525; color: #fff; font: inherit; font-size: 1.375rem; font-weight: 650; line-height: 1.4; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; box-shadow: 0 3px 8px #8c252522; }
+    .audio-primary:active { background: #6f1d1d; }
+    .audio-primary:focus-visible, summary:focus-visible { outline: 3px solid #242424; outline-offset: 4px; }
+    .audio-primary svg { flex: 0 0 28px; width: 28px; height: 28px; fill: currentColor; }
+    .audio-primary[hidden], .audio-primary svg[hidden], .audio-tools[hidden] { display: none; }
+    .audio-primary[data-state="loading"] { font-size: 1.125rem; }
+    audio { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 14px; }
+    .audio-link { display: inline-flex; align-items: center; min-height: 44px; color: #8c2525; font-size: .875rem; line-height: 1.6; text-underline-offset: 3px; }
+    .audio-options { margin-top: 12px; border-top: 1px solid #e7dfd4; }
+    .audio-options summary { min-height: 48px; padding: 13px 0; color: #626262; font-size: .875rem; line-height: 1.6; cursor: pointer; }
+    .audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 6px; font-size: .875rem; }
     .audio-tools select, .audio-tools button { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; color: #242424; background: #fff; border: 1px solid #bfb6aa; border-radius: 6px; }
     .audio-tools button { cursor: pointer; }
-    .audio-status { margin: 14px 0 0; font-size: .875rem; line-height: 1.7; color: #555; min-height: 1.7em; }
+    .audio-status { margin: 8px 0 0; font-size: .8125rem; line-height: 1.7; color: #626262; min-height: 1.7em; }
     h2 { font-size: 1.375rem; line-height: 1.6; margin: 40px 0 20px; padding-top: 24px; border-top: 1px solid #ddd; }
     article { font-size: 1.125rem; line-height: 1.9; overflow-wrap: anywhere; }
     p { margin: 0 0 1.25em; white-space: pre-line; }
     footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 14px; color: #626262; line-height: 1.7; }
-    @media (min-width: 700px) { main { padding-top: 56px; } h1 { font-size: 2.4rem; } }
+    @media (min-width: 700px) { main { padding: 48px 24px 56px; } h1 { font-size: 2.4rem; } .audio-guide { padding: 22px 24px 8px; } }
   </style>
 </head>
 <body>
@@ -98,18 +107,26 @@ for (const location of data.locations) {
     <h1>${title}</h1>
     ${content.subtitle ? `<p class="subtitle">${escapeHtml(content.subtitle)}</p>` : ''}
     ${content.audio ? `<section class="audio-guide" aria-labelledby="audio-title" data-audio-guide data-original-src="${escapeHtml(content.audio.src)}"${fastAudio ? ` data-fast-src="${escapeHtml(content.audio.fastSrc)}" data-fast-mp3-src="${escapeHtml(content.audio.fastMp3Src)}"` : ''}>
-      <h2 id="audio-title">${content.draft ? '试听测试语音' : '聆听作品讲解'}</h2>
-      <p class="audio-note">${escapeHtml(content.audio.voiceLabel || '普通话')} · AI 配音 · ${duration}<br>${fastAudio ? '优先使用流畅版，减少加载等待。' : '点击播放按钮收听，可暂停或拖动进度。'}</p>
+      <div class="audio-heading"><h2 id="audio-title">${content.draft ? '试听测试语音' : '聆听作品讲解'}</h2><span class="audio-duration">${duration}</span></div>
+      <p class="audio-note">${escapeHtml(content.audio.voiceLabel || '普通话')} · AI 配音</p>
+      <button class="audio-primary" type="button" data-audio-primary hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-audio-play-icon><path d="M7 3.5v17L21 12z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-audio-pause-icon hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+        <span data-audio-primary-label>播放讲解</span>
+      </button>
       <audio controls preload="metadata" aria-label="${title}，普通话讲解">
         ${fastAudio ? `<source src="${escapeHtml(content.audio.fastSrc)}" type="audio/mp4">\n        <source src="${escapeHtml(content.audio.fastMp3Src)}" type="audio/mpeg">` : `<source src="${escapeHtml(content.audio.src)}" type="audio/mpeg">`}
         您的浏览器暂不支持内嵌播放，请使用下方链接收听。
       </audio>
-      <div class="audio-tools" data-audio-tools hidden>
+      <p class="audio-status" data-audio-status role="status" aria-live="polite">点击播放开始收听，可随时暂停。</p>
+      <details class="audio-options" data-audio-options>
+        <summary>音质与播放帮助</summary>
+        <div class="audio-tools" data-audio-tools hidden>
         ${fastAudio ? '<label for="audio-quality">音质 <select id="audio-quality" data-audio-quality><option value="fast">流畅（默认）</option><option value="original">原音质</option></select></label>' : ''}
         <button type="button" data-audio-retry>重新连接</button>
-      </div>
-      <p class="audio-status" data-audio-status role="status" aria-live="polite">点击播放器中的播放按钮开始收听。</p>
-      <a class="audio-link" data-audio-direct href="${escapeHtml(directSource)}">无法播放？单独打开${fastAudio ? '流畅版' : ''}音频</a>
+        </div>
+        <a class="audio-link" data-audio-direct href="${escapeHtml(directSource)}">无法播放？单独打开${fastAudio ? '流畅版' : ''}音频</a>
+      </details>
     </section>` : ''}
     <article aria-label="导览正文">
       ${renderParagraphs(content.paragraphs)}
