@@ -33,6 +33,7 @@ def narration(content):
     # Spell out dimensions and years so their spoken form is unambiguous.
     for source, spoken in {
         " · ": "，",
+        "｜": "，",
         "13.5厘米×15厘米": "十三点五厘米乘十五厘米",
         "12月11日": "十二月十一日",
         "入口 B": "入口B",

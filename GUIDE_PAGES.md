@@ -1,9 +1,13 @@
 # 固定导览入口
 
-- A：`https://dongshenzhou.com/q/001/`
-- B：`https://dongshenzhou.com/q/002/`
+| 入口 | 内容 | 固定网址 | 内容 ID |
+|---|---|---|---|
+| A | 绿色保姆 | `https://dongshenzhou.com/q/001/` | `green-nanny` |
+| B | 三月的歌 | `https://dongshenzhou.com/q/002/` | `song-of-march` |
+| C | 郁田果园的神医 | `https://dongshenzhou.com/q/003/` | `orchard-healer` |
+| D | 堂吉诃德 | `https://dongshenzhou.com/q/004/` | `don-quixote` |
 
-入口路径应永久保留。A 为《绿色保姆》讲解，B 为《三月的歌》讲解，均已录入用户提供的正式正文。用户反馈文字页在国内访问很快。A、B 的 PNG/SVG 印刷二维码已生成，归档于「东申」资料项目的 `assets/qr/`；音频播放和实际印刷纸样需在用户的微信里继续实测。
+入口路径应永久保留。四个入口均录入用户提供的正式正文，并可独立管理。用户反馈文字页在国内访问很快。各入口的 PNG/SVG 印刷二维码已生成，归档于「东申」资料项目的 `assets/qr/`；音频播放和实际印刷纸样需在用户的微信里继续实测。
 
 ## 更新内容
 
@@ -12,13 +16,13 @@
 2. `locations` 中的 `contentId` 独立决定每个入口展示哪份内容。共用内容编辑后会影响所有引用入口；仅改某个入口时先复制一份内容，再修改它的绑定。
 3. 正式内容确认后，将对应内容的 `draft` 改为 `false`。
 4. 执行 `node scripts/build-guides.mjs`，把 JSON、生成器和生成的 HTML 一起提交。
-5. 更新 `main` 会触发现有 Vercel 生产部署；发布后检查两个实际网址。
+5. 更新 `main` 会触发现有 Vercel 生产部署；发布后检查受影响的实际网址及原有入口。
 
 页面是独立的静态 HTML，内联少量样式，不依赖 JavaScript、外部字体、图片或第三方接口即可显示文字。现阶段由代码维护，不是已建成的可视化后台。
 
 ## 音频播放与更换
 
-A、B 均使用完整普通话男声讲解。页面采用浏览器原生音频控件，支持播放、暂停和拖动进度，无自动播放，明确标注 AI 配音。默认使用 24 kbps 单声道流畅版：优先 AAC/M4A，提供低码率 MP3 兼容来源和单独打开链接。原 48 kbps MP3 保留，可手动选择“原音质”。
+各入口均使用完整普通话男声讲解。页面采用浏览器原生音频控件，支持播放、暂停和拖动进度，无自动播放，明确标注 AI 配音。默认使用 24 kbps 单声道流畅版：优先 AAC/M4A，提供低码率 MP3 兼容来源和单独打开链接。原 48 kbps MP3 保留，可手动选择“原音质”。
 
 M4A 的时长等元数据放在媒体数据之前，`preload="metadata"` 提示浏览器提前读取信息；具体预加载行为由浏览器和网络策略决定，不保证只下载固定字节数。播放器用同页内联 JavaScript 增强：切换音质或重新连接时保留进度，等待约 8 秒仍未就绪时提示重试，AAC 解码失败时尝试低码率 MP3。文字和基本原生播放不依赖 JavaScript。没有播放中自动升档，以免切换文件带来新的等待；也不依赖 iPhone 未普遍支持的网络速度检测接口。
 
@@ -33,7 +37,7 @@ M4A 的时长等元数据放在媒体数据之前，`preload="metadata"` 提示�
 }
 ```
 
-实际文件名使用英文字母、数字、点和连字符。把剪映导出的 MP3 放到 `audio/` 下，使用新的文件名（避免旧缓存），修改对应内容的 `audio.src` 和真实时长。随后执行下方流畅版转换，再运行页面生成器和提交发布。若暂不转换，必须删除旧的 `fastSrc`、`fastMp3Src` 和 `fastBitrateKbps`，避免新旧稿混播。A、B 可以独立更换，也可以绑定相同内容。不要修改 `/q/001/`、`/q/002/` 入口。
+实际文件名使用英文字母、数字、点和连字符。把剪映导出的 MP3 放到 `audio/` 下，使用新的文件名（避免旧缓存），修改对应内容的 `audio.src` 和真实时长。随后执行下方流畅版转换，再运行页面生成器和提交发布。若暂不转换，必须删除旧的 `fastSrc`、`fastMp3Src` 和 `fastBitrateKbps`，避免新旧稿混播。各入口可以独立更换，也可以绑定相同内容。不要修改上述 `/q/001/` 至 `/q/004/` 入口。
 
 当前使用 [edge-tts](https://github.com/rany2/edge-tts) 开源客户端生成，普通话男声 `zh-CN-YunjianNeural`，语速 `-10%`、音高 `-6Hz`，通过标题和收尾处的标点调整朗读停顿，方向为成熟、浑厚、有叙述感。当前接口不支持单独的情绪或年龄控制，听感需以实际试听为准。第一版曾使用女声，现已替换。客户端调用在线语音服务，并非本地开源语音模型；无需新增付费账户或 API 密钥。观众只从本站读取提前生成的 MP3，播放不调用该语音服务。
 
@@ -42,5 +46,7 @@ M4A 的时长等元数据放在媒体数据之前，`preload="metadata"` 提示�
 流畅版转换：在 macOS 执行 `python scripts/prepare-guide-audio.py green-nanny`（B 用 `song-of-march`，不传 ID 则处理全部绑定内容）。脚本使用系统 `afconvert` 和开源 `lameenc`，从当前原音频生成 24 kbps AAC/M4A 及 MP3，核对时长和 M4A 元数据位置，写入 `fastSrc`、`fastMp3Src` 和 `fastBitrateKbps`。最后执行 `node scripts/build-guides.mjs` 和 `node --test scripts/audio-player.test.mjs`，提交配置、音频、生成的 HTML 及相关脚本。已有音频保留，防止旧页面缓存引用失效。
 
 A 当前采用用户在 2026-12-12 提供的新版讲解：副标题为“——世界纪录作品《绿色保姆》”，正文共 18 段，不再使用原先的三个章节。B 已从测试内容换为同日提供的《三月的歌》，正文共 13 段，内容 ID 改为 `song-of-march`，入口仍为 `/q/002/`，不再显示测试标记。旧测试音频保留以兼容旧页面缓存。
+
+C、D 在 2026-12-13 新增。C 正文共 15 段；D 正文共 11 段，副标题字段另保留“——理想与现实之间的人生哲思”及“周东申｜木面木刻｜1996年”署名信息。音频朗读将署名分隔线转换为停顿，网页保留原文。只更新 C、D 时，依次执行 `python scripts/generate-guide-audio.py orchard-healer don-quixote`、`python scripts/prepare-guide-audio.py orchard-healer don-quixote` 和 `node scripts/build-guides.mjs`；不要重新生成无需修改的 A、B 音频。
 
 大陆可达性与微信播放应在展馆网络实测，静态页面减重不等于托管网络已获得保证。
