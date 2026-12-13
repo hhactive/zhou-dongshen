@@ -9,5 +9,17 @@
     "maxRemovedRms": 80,
     "reason": "用户确认大英图／书馆之间断开；仅缩短图与书之间的低电平空白，保留原读音、音色和正文。",
     "date": "2026-12-13"
+  },
+  "a-british-library-connected": {
+    "contentId": "green-nanny",
+    "source": "/audio/green-nanny-ec9dba896ad5.mp3",
+    "sourceSha256": "ec9dba896ad5ffe0fda3be541188a9153652a0e133f80bd34d15dba2c2f56433",
+    "supersedes": ["/audio/green-nanny-edited-df59da0547ed.mp3"],
+    "removeStartSeconds": 70.077,
+    "removeEndSeconds": 70.249,
+    "crossfadeMilliseconds": 12,
+    "maxRemovedRms": 80,
+    "reason": "用户复听仍有图／书间隔；从原始录音重新修正，去除两端残余低电平空隙，以 12 ms 交叉淡化连接图的尾音和书的擦音起点。",
+    "date": "2026-12-13"
   }
 }

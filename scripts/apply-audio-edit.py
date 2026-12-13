@@ -58,7 +58,8 @@ def apply(edit_id):
     digest = hashlib.sha256(payload).hexdigest()[:12]
     filename = f"{recipe['contentId']}-edited-{digest}.mp3"
     new_src = f'/audio/{filename}'
-    if content['audio']['src'] not in (recipe['source'], new_src):
+    permitted_sources = [recipe['source'], new_src, *recipe.get('supersedes', [])]
+    if content['audio']['src'] not in permitted_sources:
         raise ValueError('Current narration has changed; refusing to replace a newer recording')
     target = ROOT / 'audio' / filename
     target.write_bytes(payload)
